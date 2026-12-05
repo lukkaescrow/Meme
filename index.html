@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer T54286 · EFG Private Banking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1b1b1b;
+    --muted-fg: #6b7280;
+    --card: #ffffff;
+    --muted: #f4f4f5;
+    --border: #e4e4e7;
+    --border-hover: #c9c9cf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141517;
+      --fg: #e9ecee;
+      --muted-fg: #a1a9b0;
+      --card: #1b1d20;
+      --muted: #26292d;
+      --border: #33373c;
+      --border-hover: #4b5158;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 30px 20px 44px;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--fg);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 700px; margin: 0 auto; }
+
+  .util { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+  .crumb { color: var(--muted-fg); }
+  .btn {
+    font: inherit; font-size: 13px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    padding: 5px 13px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--border-hover); }
+  .btn.tiny { padding: 3px 10px; font-size: 12px; }
+
+  .masthead { display: flex; justify-content: center; align-items: center; padding: 18px 0 16px; }
+  .logo { height: 132px; width: auto; display: block; }
+  .logo .slate { fill: #363D42; }
+  .logo .red { fill: #D5222C; }
+  .logo .tagline { fill: #6E7479; }
+  @media (prefers-color-scheme: dark) {
+    .logo .slate { fill: #E6EAEC; }
+    .logo .tagline { fill: #A9B2B8; }
+  }
+
+  .letterhead {
+    text-align: center; font-size: 11.5px; line-height: 1.75;
+    color: var(--muted-fg); padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .letterhead .legal { margin-top: 6px; opacity: .85; }
+
+  .statusHead { padding: 24px 0 4px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500;
+    padding: 5px 11px; border-radius: 999px; background: #FDF0D5; color: #7A4E00;
+  }
+  @media (prefers-color-scheme: dark) { .pill { background: rgba(245,158,11,.18); color: #F5C15A; } }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #F59E0B; }
+  .amount { font-size: 38px; font-weight: 500; letter-spacing: -1.4px; margin: 12px 0 4px; }
+  .amount .cur { font-size: 17px; letter-spacing: 0; color: var(--muted-fg); font-weight: 400; }
+  .subline { color: var(--muted-fg); font-size: 14px; }
+  .refrow { display: flex; align-items: center; gap: 9px; margin-top: 14px; font-size: 12px; }
+  .refrow .muted { color: var(--muted-fg); }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  #ref { background: var(--muted); padding: 3px 8px; border-radius: 5px; font-size: 12px; letter-spacing: .4px; }
+
+  .steps { display: flex; align-items: center; margin: 26px 0 20px; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 78px; flex: 0 0 auto; }
+  .node {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; background: #363D42;
+  }
+  @media (prefers-color-scheme: dark) { .node { background: #4B555C; } }
+  .node.ring { background: transparent; border: 2px dashed var(--border-hover); }
+  .lbl { font-size: 11px; color: var(--muted-fg); text-align: center; }
+  .step.done .lbl { color: var(--fg); }
+  .bar { flex: 1 1 auto; height: 2px; background: var(--border); margin-bottom: 19px; }
+  .bar.done { background: #363D42; }
+  @media (prefers-color-scheme: dark) { .bar.done { background: #4B555C; } }
+  .bar.active { background: repeating-linear-gradient(90deg, #F59E0B 0 6px, transparent 6px 11px); }
+
+  .card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    background: var(--card); margin-bottom: 14px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid .card { margin-bottom: 0; }
+  h3 { font-size: 13px; font-weight: 500; margin: 0 0 12px; color: var(--muted-fg); }
+
+  .loader { padding: 16px 18px 14px; }
+  .loaderTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .loaderTop h3 { margin-bottom: 3px; }
+  .loadNote { margin: 0; font-size: 12.5px; color: var(--muted-fg); }
+  .pct {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 26px; font-weight: 500;
+    letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .pct small { font-size: 13px; color: var(--muted-fg); margin-left: 1px; }
+  .track { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; margin: 14px 0 8px; }
+  .fill {
+    height: 100%; width: 0%; border-radius: 999px; background: #363D42;
+    position: relative; transition: width .35s linear;
+  }
+  @media (prefers-color-scheme: dark) { .fill { background: #6C777E; } }
+  .tip {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 22px;
+    border-radius: 999px; background: #D5222C; opacity: 0;
+  }
+  .stalled .tip { opacity: 1; animation: shim 1.4s ease-in-out infinite; }
+  .stalled .fill { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes shim { 0%,100% { opacity: .2 } 50% { opacity: .85 } }
+  @keyframes breathe { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
+  .loadFoot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted-fg); }
+  .stalled .eta { color: #D5222C; font-weight: 500; }
+
+  .row {
+    display: flex; justify-content: space-between; gap: 14px; padding: 7px 0;
+    border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row span { color: var(--muted-fg); flex: 0 0 auto; }
+  .row b { font-weight: 500; text-align: right; }
+  .row b.sm { font-weight: 400; font-size: 12.5px; max-width: 60%; }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li {
+    position: relative; padding: 0 0 14px 22px;
+    border-left: 1px solid var(--border); margin-left: 5px;
+  }
+  .feed li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .feed li::before {
+    content: ""; position: absolute; left: -5px; top: 5px; width: 9px; height: 9px;
+    border-radius: 50%; background: #363D42; border: 2px solid var(--card);
+  }
+  @media (prefers-color-scheme: dark) { .feed li::before { background: #6C777E; } }
+  .feed li.now::before { background: transparent; border: 2px solid #F59E0B; }
+  .feed .t { display: block; font-size: 11.5px; color: var(--muted-fg); }
+  .feed .d { font-size: 13px; }
+
+  .notice p { margin: 0 0 8px; font-size: 13px; }
+  .notice .fine { color: var(--muted-fg); font-size: 12px; margin: 0; }
+
+  .sign { display: flex; gap: 30px; flex-wrap: wrap; }
+  .sig { flex: 1 1 180px; }
+  .sig .line { border-bottom: 1px solid var(--muted-fg); height: 34px; margin-bottom: 6px; }
+  .sig span { font-size: 12.5px; }
+  .sig em { color: var(--muted-fg); font-style: normal; font-size: 11.5px; }
+  .attest { flex: 1 1 100%; margin: 6px 0 0; font-size: 11.5px; color: var(--muted-fg); }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .amount { font-size: 30px; }
+    .step { width: 58px; }
+    .logo { height: 96px; }
+  }
+  @media print {
+    body { padding: 0; }
+    .util .btn { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="util">
+    <span class="crumb">Track a transfer</span>
+    <button class="btn ghost" onclick="window.print()">Print</button>
+  </div>
+
+  <header class="masthead">
+    <svg class="logo" viewBox="0 0 262 158" role="img" aria-label="EFG Private Banking">
+      <path class="slate" d="M6,20 H58 V38 H26 V56 H52 V74 H26 V92 H58 V110 H6 Z"/>
+      <path class="slate" d="M78,20 H152 V38 H98 Z"/>
+      <path class="red" d="M98,20 H134 A36,36 0 0 1 98,56 Z"/>
+      <path class="slate" d="M78,20 H98 V110 H78 Z"/>
+      <path class="slate" d="M98,74 H132 V92 H98 Z"/>
+      <path class="slate" d="M200,20 A45,45 0 1 0 245,65 L219,65 A27,27 0 1 1 200,38 Z"/>
+      <rect class="slate" x="208" y="56" width="37" height="18"/>
+      <text class="tagline" x="4" y="148" font-family="Inter, system-ui, sans-serif" font-size="27" font-weight="300" letter-spacing="0.5">Private Banking</text>
+    </svg>
+  </header>
+
+  <div class="letterhead">
+    <div>EFG Bank · Villa Les Aigles, 15 avenue d'Ostende, BP 37, MC 98001, Monaco</div>
+    <div>Tel +33 7 57 93 46 5 · Fax +33 7 57 93 46 51</div>
+    <div class="legal">This page is a tracking confirmation only. It is not a bank statement.</div>
+  </div>
+
+  <div class="statusHead">
+    <span class="pill pending"><span class="dot"></span>Pending activation</span>
+    <div class="amount">$32,878.00 <span class="cur">USD</span></div>
+    <div class="subline">Sent to <strong>Ivanio Pereira de Borba</strong> · Caixa Bank savings account</div>
+    <div class="refrow">
+      <span class="muted">Transfer reference</span>
+      <code id="ref">T54286</code>
+      <button class="btn tiny" onclick="copyRef()" id="copyBtn">Copy</button>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step done"><span class="node"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M2 8.5l4 4 8-9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Created</span></div>
+    <div class="bar done"></div>
+    <div class="step done"><span class="node"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M2 8.5l4 4 8-9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Received</span></div>
+    <div class="bar done"></div>
+    <div class="step done"><span class="node"><svg viewBox="0 0 16 16" width="10" height="10"><path d="M2 8.5l4 4 8-9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Sent to bank</span></div>
+    <div class="bar active"></div>
+    <div class="step current"><span class="node ring"></span><span class="lbl">Activation</span></div>
+  </div>
+
+  <section class="card loader" id="loaderCard">
+    <div class="loaderTop">
+      <div>
+        <h3>Processing transfer</h3>
+        <p class="loadNote" id="loadNote">Verifying clearance documents</p>
+      </div>
+      <div class="pct"><span id="pct">0</span><small>%</small></div>
+    </div>
+    <div class="track"><div class="fill" id="fill"><span class="tip"></span></div></div>
+    <div class="loadFoot">
+      <span class="stage" id="stage">Step 4 of 5 · activation</span>
+      <span class="eta" id="eta">Est. 2 min</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3>Transfer details</h3>
+      <div class="row"><span>Notification number</span><b class="mono">T54286</b></div>
+      <div class="row"><span>Payment date</span><b>5 December 2026</b></div>
+      <div class="row"><span>Amount</span><b>$32,878.00 USD</b></div>
+      <div class="row"><span>In words</span><b class="sm">Thirty-two thousand eight hundred and seventy-eight United States Dollars</b></div>
+      <div class="row"><span>Description</span><b>Trade</b></div>
+      <div class="row"><span>Service</span><b class="sm">SBLC and escrow custody</b></div>
+      <div class="row"><span>Charges</span><b class="sm">Transfer charges applied separately</b></div>
+    </section>
+
+    <section class="card">
+      <h3>Recipient account</h3>
+      <div class="row"><span>Beneficiary</span><b>Ivanio Pereira de Borba</b></div>
+      <div class="row"><span>Bank</span><b>Caixa Bank</b></div>
+      <div class="row"><span>Account type</span><b>Savings account</b></div>
+      <div class="row"><span>Sort code</span><b class="mono">2892 013 00025885-5</b></div>
+      <div class="row"><span>Account number</span><b class="mono">639128289</b></div>
+      <div class="row"><span>Card number</span><b class="mono">4392 671 2806 4068</b></div>
+      <div class="row"><span>BIC / SWIFT</span><b class="mono">******</b></div>
+      <div class="row"><span>Address</span><b class="mono">••••••••••••</b></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>Activity</h3>
+    <ul class="feed">
+      <li class="ok"><span class="t">05 Dec 2026 · 09:12</span><span class="d">Transfer created by Villa Les Aigles, Monaco</span></li>
+      <li class="ok"><span class="t">05 Dec 2026 · 11:40</span><span class="d">Funds received and verified under SBLC / escrow mandate</span></li>
+      <li class="ok"><span class="t">05 Dec 2026 · 16:05</span><span class="d">Payment released to Caixa Bank</span></li>
+      <li class="now"><span class="t">Awaiting</span><span class="d">Final activation and credit to the savings account</span></li>
+    </ul>
+  </section>
+
+  <section class="card notice">
+    <h3>Action required</h3>
+    <p>This is proof that the amount has been deposited to the account; transfer charges will be applied. A cash banking service fee of <b>$1,750.00</b> is required to obtain the clearance documents that enable final activation of the funds. This one-time fee also covers all future withdrawals.</p>
+    <p class="fine">Payments are processed Monday to Friday until 6:00PM and on Saturday until 9:00AM, on working days.</p>
+  </section>
+
+  <section class="card sign">
+    <div class="sig"><div class="line"></div><span>George Georgiadis<br><em>Bank Manager</em></span></div>
+    <div class="sig"><div class="line"></div><span>Delanney Hussain<br><em>Account Manager</em></span></div>
+    <p class="attest">Certified by Scott Malin, banking services counsel, and Ethan Hightower, senior account manager.</p>
+  </section>
+
+</div>
+
+<script>
+  function copyRef() {
+    var txt = document.getElementById('ref').textContent.trim();
+    var btn = document.getElementById('copyBtn');
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(done).catch(done); }
+    else {
+      var t = document.createElement('textarea');
+      t.value = txt; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); done();
+    }
+  }
+
+  (function () {
+    var cap = 85, p = 0, running = true, last = 0;
+    var pctEl = document.getElementById('pct');
+    var fillEl = document.getElementById('fill');
+    var card = document.getElementById('loaderCard');
+    var note = document.getElementById('loadNote');
+    var eta = document.getElementById('eta');
+
+    function frame(ts) {
+      if (!running) return;
+      if (!last) last = ts;
+      var dt = Math.min(ts - last, 90);
+      last = ts;
+      var ease = 0.0009 + (1 - p / cap) * 0.0022;
+      p = Math.min(cap, p + dt * ease * 6);
+      var shown = Math.floor(p);
+      pctEl.textContent = shown;
+      fillEl.style.width = p + '%';
+      if (shown > 55) note.textContent = 'Applying escrow release';
+      if (shown > 74) note.textContent = 'Awaiting final activation';
+      if (shown >= cap - 0.4) {
+        running = false;
+        pctEl.textContent = '85';
+        fillEl.style.width = '85%';
+        card.classList.add('stalled');
+        note.textContent = 'Stalled — awaiting clearance release';
+        eta.textContent = 'On hold';
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    setTimeout(function () { requestAnimationFrame(frame); }, 500);
+  })();
+</script>
+</body>
+</html>
