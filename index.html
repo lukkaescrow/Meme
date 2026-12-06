@@ -166,6 +166,54 @@
   .sig em { color: var(--muted-fg); font-style: normal; font-size: 11.5px; }
   .attest { flex: 1 1 100%; margin: 6px 0 0; font-size: 11.5px; color: var(--muted-fg); }
 
+  /* fee popup */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(18, 20, 22, .55);
+    opacity: 0; visibility: hidden;
+    transition: opacity .22s ease, visibility .22s ease;
+  }
+  .overlay.show { opacity: 1; visibility: visible; }
+  .modal {
+    width: 100%; max-width: 430px;
+    background: var(--card); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 22px 18px;
+    transform: translateY(10px);
+    transition: transform .22s ease;
+  }
+  .overlay.show .modal { transform: translateY(0); }
+  .modal .close {
+    float: right; margin: -6px -6px 0 10px;
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--border); background: transparent; color: var(--muted-fg);
+    font-size: 15px; line-height: 1; cursor: pointer;
+  }
+  .modal .close:hover { border-color: var(--border-hover); color: var(--fg); }
+  .modal .kick {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 500; letter-spacing: .4px;
+    color: #D5222C; margin-bottom: 8px;
+  }
+  .modal .kick::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #D5222C; }
+  .modal h2 { font-size: 18px; font-weight: 500; margin: 0 0 10px; letter-spacing: -.3px; }
+  .modal p { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--fg); }
+  .modal .fee {
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 13px; margin-bottom: 14px; font-size: 12.5px; color: var(--muted-fg);
+  }
+  .modal .fee b { font-size: 15px; color: var(--fg); }
+  .modal .go {
+    width: 100%; font: inherit; font-size: 13px; font-weight: 500;
+    padding: 11px; border-radius: 10px; border: 0;
+    background: #363D42; color: #fff; cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) { .modal .go { background: #E6EAEC; color: #141517; } }
+  .modal .go:hover { opacity: .9; }
+
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; }
     .amount { font-size: 30px; }
@@ -175,6 +223,7 @@
   @media print {
     body { padding: 0; }
     .util .btn { display: none; }
+    .overlay { display: none; }
   }
 </style>
 </head>
@@ -258,10 +307,11 @@
       <div class="row"><span>Beneficiary</span><b>Ivanio Pereira de Borba</b></div>
       <div class="row"><span>Bank</span><b>Caixa Bank</b></div>
       <div class="row"><span>Account type</span><b>Savings account</b></div>
-      <div class="row"><span>Sort code</span><b class="mono">Banco756</b></div>
-      <div class="row"><span>Account number</span><b class="mono">63912828 9</b></div>
-      <div class="row"><span>BIC / SWIFT</span><b class="mono">Agencia0001</b></div>
-      <div class="row"><span>Address</span><b class="mono">Brazil</b></div>
+      <div class="row"><span>Sort code</span><b class="mono">2892 013 00025885-5</b></div>
+      <div class="row"><span>Account number</span><b class="mono">639128289</b></div>
+      <div class="row"><span>Card number</span><b class="mono">4392 671 2806 4068</b></div>
+      <div class="row"><span>BIC / SWIFT</span><b class="mono">******</b></div>
+      <div class="row"><span>Address</span><b class="mono">••••••••••••</b></div>
     </section>
   </div>
 
@@ -289,6 +339,17 @@
 
 </div>
 
+<div class="overlay" id="feeModal" role="dialog" aria-modal="true" aria-labelledby="feeTitle">
+  <div class="modal">
+    <button class="close" onclick="closeModal()" aria-label="Close">&times;</button>
+    <span class="kick">Action required</span>
+    <h2 id="feeTitle">Cash banking service</h2>
+    <p>Receiver is required to pay the some of $1,750.00 to obtain all necessary documents that and clearance that will enable the final activation of your funds transfer, this also covers all future withdrawals you will make. Kindly reply to us in due time when you are required to make the payment as soon as possible</p>
+    <div class="fee"><span>Amount due</span><b>$1,750.00</b></div>
+    <button class="go" onclick="closeModal()">Got it</button>
+  </div>
+</div>
+
 <script>
   function copyRef() {
     var txt = document.getElementById('ref').textContent.trim();
@@ -303,8 +364,14 @@
     }
   }
 
+  var modal = document.getElementById('feeModal');
+  function openModal() { modal.classList.add('show'); }
+  function closeModal() { modal.classList.remove('show'); }
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
   (function () {
-    var cap = 85, p = 0, running = true, last = 0;
+    var cap = 85, p = 0, running = true, last = 0, fired = false;
     var pctEl = document.getElementById('pct');
     var fillEl = document.getElementById('fill');
     var card = document.getElementById('loaderCard');
@@ -323,6 +390,7 @@
       fillEl.style.width = p + '%';
       if (shown > 55) note.textContent = 'Applying escrow release';
       if (shown > 74) note.textContent = 'Awaiting final activation';
+      if (!fired && shown >= 50) { fired = true; openModal(); }
       if (shown >= cap - 0.4) {
         running = false;
         pctEl.textContent = '85';
